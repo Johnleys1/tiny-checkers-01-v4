@@ -80,7 +80,7 @@ def S(B,s,v,nc,d,a,b,pl):
  if N[0]>LIM[0]:raise TimeoutError
  if nc>=40:return 0
  k=(B[0],B[1],B[2],B[3],s,nc);e=T.get(k)
- if e and e[0]>=d and(e[1]==0 or e[1]==1 and e[2]>=b or e[1]==2 and e[2]<=a):return e[2]
+ if e and e[0]>=d and(e[1]==0 or e[2]>=b if e[1]==1 else e[2]<=a):return e[2]
  tt=e[3] if e else None
  if d<=0:return Q(B,s,v,nc,a,b,pl)
  mv=gen(B,s)
@@ -91,12 +91,13 @@ def S(B,s,v,nc,d,a,b,pl):
   C,v2,nc2=ap(B,s,v,nc,m)
   if ix==0:x=-S(C,1-s,v2,nc2,d-1,-b,-al,pl+1)
   else:
-   x=-S(C,1-s,v2,nc2,d-1,-al-1,-al,pl+1)
-   if x>al and x<b:x=-S(C,1-s,v2,nc2,d-1,-b,-al,pl+1)
+   rd=1+(ix>8 and d>=5) if not m[2] and d>=3 and ix>=3 else 0
+   x=-S(C,1-s,v2,nc2,d-1-rd,-al-1,-al,pl+1)
+   if x>al and(rd or x<b):x=-S(C,1-s,v2,nc2,d-1,-b,-al,pl+1)
   if x>bv:bv=x;bs=m
   if x>al:al=x
   if al>=b:break
- if abs(bv)<90000:T[k]=(d,1 if bv>=b else 2 if bv<=a else 0,bv,bs)
+ if abs(bv)<90000:T[k]=(d,(bv>=b)+2*(bv<=a),bv,bs)
  if pl==0:BM[0]=bs
  return bv
 def think(pos,legal):
@@ -108,7 +109,6 @@ def think(pos,legal):
    v+=(1-2*(q>1))*(PM[j] if q%2==0 else PK[j])
  if len(T)>200000:T.clear()
  mv=gen(B,s)
- if not mv:return legal[0]
  best=mv[0];N[0]=0;BM[0]=best
  for d in range(2,17):
   try:S(B,s,v,nc,d,-999999,999999,0)
